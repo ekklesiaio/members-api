@@ -17,7 +17,7 @@ This project uses [uv](https://docs.astral.sh/uv/) with the `uv_build` backend (
   silently *uninstall* `fastapi`/`pyjwt`/etc. if they were previously synced in, since they're not a
   root-level dependency)
 - Run the console script (currently just the placeholder `main()`): `uv run membership-management`
-- Run the FastAPI development server (use for day-to-day local coding — auto-reloads, binds 127.0.0.1, ignores `PORT`/`WORKERS`/keep-alive/graceful-shutdown/`limit_concurrency`/`backlog` from `.env`, since it never calls `run.py`'s `uvicorn.run()`): `uv run --package membership-management-api fastapi dev src\membership_management\api\main.py`
+- Run the FastAPI development server (use for day-to-day local coding — auto-reloads, binds 127.0.0.1, ignores `PORT`/`WORKERS`/keep-alive/graceful-shutdown/`limit_concurrency`/`backlog` from `.env`, since it never calls `run.py`'s `uvicorn.run()`): `uv run --package membership-management-api fastapi dev src/membership_management/api/main.py`
 - Run the FastAPI production-style server (use whenever a change touches one of the uvicorn-level settings above and you need to see it actually take effect locally, not just for staging/production/Docker — no auto-reload, binds 0.0.0.0, reads `PORT`, `WORKERS`, keep-alive/graceful-shutdown timeouts, and `limit_concurrency`/`backlog` from `.env`): `uv run --package membership-management-api python -m membership_management.api.run` (invokes `uvicorn` directly rather than `fastapi run`, since `fastapi run` can't set those uvicorn-level flags)
 - Run the email worker as its own process (only with `CONVERSATION_EMAILS_ENABLED`, `REPORT_SUBMITTED_EMAILS_ENABLED`, `REPORT_REMINDER_EMAILS_ENABLED` or `IN_APP_NOTIFICATIONS_ENABLED` true and the API's `EMBEDDED_WORKER=false`; otherwise it exits or the API already runs it): `uv run python -m membership_management.worker`
 - Build the package: `uv build`
@@ -29,6 +29,9 @@ This project uses [uv](https://docs.astral.sh/uv/) with the `uv_build` backend (
 - Seed the members DB with deterministic Managua demo data: `uv run python -m membership_management.data.seed` (refuses if any table has rows; `--reset` truncates every members-DB table first; refuses in production). New tables: add a `seed_<domain>(ctx)` module under `data/seed/` and register it in `runner.SEEDERS`.
 
 Run commands from the repository root so settings load the root `.env`. `.env` is skipped when `ENVIRONMENT` is `staging`/`production` in the real environment (`env_file.py`), so deployments use real env vars only.
+
+Branch names: `feature/`, `fix/` or `chore/` + lowercase kebab-case (a spec's branch is
+`feature/<spec-slug>`, the same name in every repo it touches); only `main` is exempt.
 
 ## Architecture
 
